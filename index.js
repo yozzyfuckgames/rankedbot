@@ -278,17 +278,13 @@ client.on("interactionCreate", async (interaction) => {
     const userData = db[interaction.user.id];
 
     if (cmd === "inforanked") {
-        const rankEmojis = ["🥉","🥉","🥉","🥈","🥈","🥈","🥇","🥇","🥇","🥇","💎","💎","💎","💎","💠","💠","💠","💠","👑"];
-
-        const lines = ranks.map((r, i) => {
-            const emoji = rankEmojis[i] || "🏅";
+        const lines = ranks.map((r) => {
             const isCurrent = getRank(userData.points).name === r.name;
             const falta = r.points - userData.points;
-            let status;
-            if (isCurrent) status = "◀️ **você está aqui**";
-            else if (falta <= 0) status = "✅ desbloqueado";
-            else status = `faltam **${falta} pts**`;
-            return `${emoji} **${r.name}** — ${r.points} pts | ${status}`;
+
+            if (isCurrent) return `▶️ **${r.name}** — você está aqui (${userData.points} pts)`;
+            if (falta <= 0) return `✅ **${r.name}** — já desbloqueado`;
+            return `🔒 **${r.name}** — faltam ${falta} pts`;
         });
 
         return interaction.reply(`🏆 **TODOS OS RANKS**\n\n${lines.join("\n")}`);
