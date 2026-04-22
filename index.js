@@ -125,6 +125,7 @@ const commands = [
     new SlashCommandBuilder().setName("resetseason").setDescription("Resetar season"),
     new SlashCommandBuilder().setName("mvp").setDescription("Jogador com mais kills no total"),
     new SlashCommandBuilder().setName("sorteio").setDescription("Sorteia um jogador do ranking"),
+    new SlashCommandBuilder().setName("inforanked").setDescription("Ver todos os ranks e quantos pontos faltam para cada um"),
 
     new SlashCommandBuilder()
         .setName("profile")
@@ -245,6 +246,23 @@ client.on("interactionCreate", async (interaction) => {
     ensureUser(interaction.user.id, interaction.user.username);
     const userData = db[interaction.user.id];
 
+    if (cmd === "inforanked") {
+        const rankEmojis = ["🥉","🥉","🥉","🥈","🥈","🥈","🥇","🥇","🥇","🥇","💎","💎","💎","💎","💠","💠","💠","💠","👑"];
+
+        const lines = ranks.map((r, i) => {
+            const emoji = rankEmojis[i] || "🏅";
+            const isCurrent = getRank(userData.points).name === r.name;
+            const falta = r.points - userData.points;
+            let status;
+            if (isCurrent) status = "◀️ **você está aqui**";
+            else if (falta <= 0) status = "✅ desbloqueado";
+            else status = `faltam **${falta} pts**`;
+            return `${emoji} **${r.name}** — ${r.points} pts | ${status}`;
+        });
+
+        return interaction.reply(`🏆 **TODOS OS RANKS**\n\n${lines.join("\n")}`);
+    }
+
     if (cmd === "season") {
         return interaction.reply(`📅 Estamos na **Season ${seasonData.currentSeason}**`);
     }
@@ -260,6 +278,7 @@ client.on("interactionCreate", async (interaction) => {
 🧮 **/calc [kills] [posição]** — Simula pontos de uma partida
 📅 **/season** — Season atual
 📈 **/helppoints** — Sistema de pontos
+🎖️ **/inforanked** — Ver todos os ranks e pontos necessários
 📜 **/historico [@user]** — Últimas 5 partidas
 🎮 **/partidas [@user]** — Total de partidas jogadas
 🔥 **/booyahstreak [@user]** — Streak atual de booyahs
