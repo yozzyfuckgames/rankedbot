@@ -121,12 +121,6 @@ const commands = [
         .addUserOption(o => o.setName("user").setDescription("Jogador")),
 
     new SlashCommandBuilder()
-        .setName("calc")
-        .setDescription("Calcular pontos")
-        .addIntegerOption(o => o.setName("kills").setDescription("Kills").setRequired(true))
-        .addIntegerOption(o => o.setName("posicao").setDescription("Posição").setRequired(true)),
-
-    new SlashCommandBuilder()
         .setName("enviar")
         .setDescription("Registrar partida")
         .addUserOption(o => o.setName("user").setDescription("Jogador").setRequired(true))
@@ -191,8 +185,6 @@ client.on("interactionCreate", async (interaction) => {
 
 📊 **/top** — Ranking dos top 10 jogadores com mais pontos
 
-🧮 **/calc [kills] [posição]** — Simula quantos pontos você ganharia em uma partida
-
 📅 **/season** — Veja qual season está ativa no momento
 
 📈 **/helppoints** — Explicação completa do sistema de pontos
@@ -244,18 +236,6 @@ Top 10 = 0 | Top 11-20 = -10 | Top 21-30 = -20 | Top 31+ = -30
 
 ⬆️ Falta: ${next ? next.points - data.points : 0} pts`
         );
-    }
-
-    if (cmd === "calc") {
-        const kills = interaction.options.getInteger("kills");
-        const posicao = interaction.options.getInteger("posicao");
-        const booyah = posicao === 1;
-        const kd = userData.kills / Math.max(1, userData.booyah);
-
-        let pontos = calcularPontos({ kills, posicao, booyah, kd });
-        if (booyah && userData.streak >= 1) pontos = Math.floor(pontos * 1.2);
-
-        return interaction.reply(`🧮 ${pontos > 0 ? "+" : ""}${pontos} pts`);
     }
 
     if (cmd === "enviar") {
