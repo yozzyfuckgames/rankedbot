@@ -182,7 +182,31 @@ client.on("interactionCreate", async (interaction) => {
     }
 
     if (cmd === "help") {
-        return interaction.reply("/rank /top /profile /calc /enviar /resetseason /season");
+        return interaction.reply(
+`📋 **COMANDOS**
+
+👤 **/profile [@user]** — Veja seu perfil ou o de outro jogador (rank, pontos, kills, booyah)
+
+🏆 **/rank** — Veja seu rank atual e quantos pontos faltam para subir
+
+📊 **/top** — Ranking dos top 10 jogadores com mais pontos
+
+🧮 **/calc [kills] [posição]** — Simula quantos pontos você ganharia em uma partida
+
+📅 **/season** — Veja qual season está ativa no momento
+
+📈 **/helppoints** — Explicação completa do sistema de pontos
+
+━━━━━━━━━━━━━━━━
+🔒 **Apenas hosts:**
+📤 **/enviar [@user] [kills] [posição]** — Registra o resultado de uma partida para um jogador
+
+━━━━━━━━━━━━━━━━
+🔒 **Apenas admins:**
+➕ **/addhost [@user]** — Adiciona um host
+➖ **/removehost [@user]** — Remove um host
+🔄 **/resetseason** — Reseta a season e salva o histórico`
+        );
     }
 
     if (cmd === "helppoints") {
