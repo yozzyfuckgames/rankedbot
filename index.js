@@ -14,7 +14,7 @@ const CLIENT_ID = process.env.CLIENT_ID;
 const GUILD_ID = process.env.GUILD_ID;
 
 const client = new Client({
-    intents: [GatewayIntentBits.Guilds]
+    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages]
 });
 
 // ===== SAFE JSON =====
@@ -44,6 +44,37 @@ let seasonData = loadJSON("season.json", {
     history: {}
 });
 const saveSeason = () => fs.writeFileSync("season.json", JSON.stringify(seasonData, null, 2));
+
+// ===== LOG DE PARTIDAS =====
+async function enviarLog(guild, mensagem) {
+    try {
+        // Procura o canal partidas-log
+        let logChannel = guild.channels.cache.find(c => c.name === "partidas-log");
+
+        // Se não existir, cria automaticamente só para admins
+        if (!logChannel) {
+            logChannel = await guild.channels.create({
+                name: "partidas-log",
+                type: 0, // GUILD_TEXT
+                permissionOverwrites: [
+                    {
+                        id: guild.roles.everyone,
+                        deny: [PermissionsBitField.Flags.ViewChannel]
+                    },
+                    {
+                        id: guild.members.me.id,
+                        allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages]
+                    }
+                ]
+            });
+            console.log("✅ Canal partidas-log criado!");
+        }
+
+        await logChannel.send(mensagem);
+    } catch (err) {
+        console.error("❌ Erro ao enviar log:", err);
+    }
+}
 
 // ===== RANKS =====
 const ranks = [
@@ -630,6 +661,18 @@ Com base na sua média de **${mediaPontosPorPartida > 0 ? mediaPontosPorPartida 
         if (booyah) data.missao.booyahsSemana++;
 
         saveDB();
+
+        const rankAtual = getRank(data.points);
+        const hora = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
+        await enviarLog(interaction.guild,
+`📋 **LOG DE PARTIDA** — ${hora}
+👤 Jogador: **${target.username}**
+🎯 Kills: **${kills}** | 📍 Posição: **#${posicao}**${booyah ? " 🏆 BOOYAH" : ""}
+${pontos >= 0 ? "📈" : "📉"} Pontos: **${pontos > 0 ? "+" : ""}${pontos} pts**
+⭐ Total atual: **${data.points} pts** (${rankAtual.name})
+🔧 Registrado por: **${interaction.user.username}**`
+        );
+
         return interaction.reply(`${pontos > 0 ? "+" : ""}${pontos} pts para **${target.username}**`);
     }
 
@@ -697,6 +740,14 @@ Com base na sua média de **${mediaPontosPorPartida > 0 ? mediaPontosPorPartida 
         ensureUser(user.id, user.username);
         db[user.id].points += quantidade;
         saveDB();
+        const hora = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
+        await enviarLog(interaction.guild,
+`📋 **LOG — PONTOS ADICIONADOS** — ${hora}
+👤 Jogador: **${user.username}**
+💰 Adicionado: **+${quantidade} pts**
+⭐ Total atual: **${db[user.id].points} pts** (${getRank(db[user.id].points).name})
+🔧 Admin: **${interaction.user.username}**`
+        );
         return interaction.reply(`✅ **+${quantidade} pts** adicionados para **${user.username}**. Total: ${db[user.id].points} pts`);
     }
 
@@ -709,6 +760,14 @@ Com base na sua média de **${mediaPontosPorPartida > 0 ? mediaPontosPorPartida 
         ensureUser(user.id, user.username);
         db[user.id].points = Math.max(0, db[user.id].points - quantidade);
         saveDB();
+        const hora2 = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
+        await enviarLog(interaction.guild,
+`📋 **LOG — PONTOS REMOVIDOS** — ${hora2}
+👤 Jogador: **${user.username}**
+🗑️ Removido: **-${quantidade} pts**
+⭐ Total atual: **${db[user.id].points} pts** (${getRank(db[user.id].points).name})
+🔧 Admin: **${interaction.user.username}**`
+        );
         return interaction.reply(`✅ **-${quantidade} pts** removidos de **${user.username}**. Total: ${db[user.id].points} pts`);
     }
 
@@ -719,6 +778,13 @@ Com base na sua média de **${mediaPontosPorPartida > 0 ? mediaPontosPorPartida 
         const user = interaction.options.getUser("user");
         db[user.id] = { points: 0, kills: 0, booyah: 0, streak: 0, partidas: 0, historico: [], username: user.username };
         saveDB();
+        const hora3 = new Date().toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
+        await enviarLog(interaction.guild,
+`📋 **LOG — JOGADOR ZERADO** — ${hora3}
+👤 Jogador: **${user.username}**
+❌ Todos os dados foram zerados
+🔧 Admin: **${interaction.user.username}**`
+        );
         return interaction.reply(`✅ **${user.username}** foi zerado.`);
     }
 });
