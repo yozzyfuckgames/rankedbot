@@ -111,7 +111,7 @@ function getNextRank(points) {
         if (points < ranks[i].points) return ranks[i];
     }
     return null;
-
+}
 // ===== CALC =====
 function calcularPontos({ booyah, kills, posicao, kd }) {
     kills = Math.max(0, Math.min(kills, 50));
@@ -308,7 +308,7 @@ client.on("interactionCreate", async (interaction) => {
 📜 **/historico [@user]** — Últimas 5 partidas
 🎮 **/partidas [@user]** — Total de partidas jogadas
 🔥 **/booyahstreak [@user]** — Streak atual de booyahs
-⚔️ **/duelo @user1 @user2** — Compara dois jogadores
+⚔️ **/duelo @user1 @user2** — Compara dois são jogadores
 📊 **/stats [@user]** — Médias e estatísticas
 🔍 **/comparar @user** — Compara você com outro jogador
 🎯 **/missao** — Missões semanais
