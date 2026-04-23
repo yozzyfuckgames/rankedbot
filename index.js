@@ -111,7 +111,6 @@ function getNextRank(points) {
         if (points < ranks[i].points) return ranks[i];
     }
     return null;
-}
 
 // ===== CALC =====
 function calcularPontos({ booyah, kills, posicao, kd }) {
